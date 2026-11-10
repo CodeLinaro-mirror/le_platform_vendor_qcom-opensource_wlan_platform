@@ -3155,7 +3155,7 @@ void cnss_unregister_subsys(struct cnss_plat_data *plat_priv)
 		cnss_pr_err("Failed to unregister panic handler\n");
 }
 
-#if IS_ENABLED(CONFIG_QCOM_MEMORY_DUMP_V2)
+#if IS_ENABLED(CONFIG_QCOM_MEMORY_DUMP_V2) || IS_ENABLED(CONFIG_QCOM_MEMORY_DUMP_V21)
 static void *cnss_create_ramdump_device(struct cnss_plat_data *plat_priv)
 {
 	return &plat_priv->plat_dev->dev;
@@ -3705,11 +3705,11 @@ void cnss_unregister_ramdump_v0(struct cnss_plat_data *plat_priv)
 	info_v2->dump_data_valid = false;
 }
 
-#if IS_ENABLED(CONFIG_QCOM_MEMORY_DUMP_V2)
+#if IS_ENABLED(CONFIG_QCOM_MEMORY_DUMP_V2) || IS_ENABLED(CONFIG_QCOM_MEMORY_DUMP_V21)
 static int cnss_init_dump_entry(struct cnss_plat_data *plat_priv)
 {
 	struct cnss_ramdump_info *ramdump_info;
-	struct msm_dump_entry dump_entry;
+	struct msm_dump_entry dump_entry = {0};
 
 	ramdump_info = &plat_priv->ramdump_info;
 	ramdump_info->dump_data.addr = ramdump_info->ramdump_pa;
@@ -3821,7 +3821,7 @@ static int cnss_register_ramdump_v2(struct cnss_plat_data *plat_priv)
 	int ret = 0;
 	struct cnss_ramdump_info_v2 *info_v2;
 	struct cnss_dump_data *dump_data;
-	struct msm_dump_entry dump_entry;
+	struct msm_dump_entry dump_entry = {0};
 	struct device *dev = &plat_priv->plat_dev->dev;
 	u32 ramdump_size = 0;
 
@@ -3955,9 +3955,9 @@ void cnss_unregister_ramdump(struct cnss_plat_data *plat_priv)
 {
 	cnss_unregister_ramdump_v0(plat_priv);
 }
-#endif /* CONFIG_QCOM_MEMORY_DUMP_V2 */
+#endif /* CONFIG_QCOM_MEMORY_DUMP_V2 || CONFIG_QCOM_MEMORY_DUMP_V21 */
 
-#if IS_ENABLED(CONFIG_QCOM_MINIDUMP)
+#if IS_ENABLED(CONFIG_QCOM_MINIDUMP) || IS_ENABLED(CONFIG_QCOM_MEMORY_DUMP_V21)
 int cnss_va_to_pa(struct device *dev, size_t size, void *va, dma_addr_t dma,
 		  phys_addr_t *pa, unsigned long attrs)
 {
@@ -4077,7 +4077,7 @@ int cnss_minidump_remove_region(struct cnss_plat_data *plat_priv,
 {
 	return 0;
 }
-#endif /* CONFIG_QCOM_MINIDUMP */
+#endif /* CONFIG_QCOM_MINIDUMP || CONFIG_QCOM_MEMORY_DUMP_V21 */
 
 int cnss_request_firmware_direct(struct cnss_plat_data *plat_priv,
 				 const struct firmware **fw_entry,
